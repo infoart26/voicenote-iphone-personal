@@ -58,6 +58,7 @@ progress{width:100%;height:6px;accent-color:var(--red);display:none}
 </header>
 <input id="title" placeholder="無題">
 <div id="status"></div>
+<button id="retry" style="display:none;margin:6px 18px 0;font-size:15px;font-weight:700;border:none;border-radius:999px;padding:10px 18px;background:var(--red);color:#fff">文字化をもう一度試す</button>
 <div id="text"><div id="empty">下の赤いボタンを押して話してください。<br>声を拾うと波形が動き、少し遅れて文字が出ます。</div></div>
 <div id="dock">
   <canvas id="wave"></canvas>
@@ -125,26 +126,41 @@ function plainText(){
 }
 $("title").addEventListener("input",e=>{if(cur){cur.title=e.target.value;save()}});
 
-// ---------- Whisper（端末内） ----------
+// ---------- Whisper（端末内・モデルはこのサイトに同梱） ----------
 let asrPromise=null;
-function loadASR(){
+const pendingSegs=[]; // 文字化に失敗した音声。録音は止めず、ここに保持して再試行する
+function showRetry(){
+  const b=$("retry");
+  b.style.display=pendingSegs.length?"block":"none";
+  b.textContent="文字化をもう一度試す（"+pendingSegs.length+"件）";
+}
+async function loadASR(){
   if(asrPromise)return asrPromise;
   asrPromise=(async()=>{
-    setStatus("文字化の準備中…（初回のみ約80MBダウンロード）");
-    const {pipeline,env}=await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1");
-    env.allowLocalModels=false;
-    const prog=$("prog");prog.style.display="block";
-    try{
-      const asr=await pipeline("automatic-speech-recognition","Xenova/whisper-base",{dtype:"q8",
-        progress_callback:p=>{if(p.status==="progress"&&p.total){prog.value=Math.round(p.loaded/p.total*100)}}});
-      prog.style.display="none";setStatus("");
-      return asr;
-    }catch(e){
-      // メモリ不足等では小さいモデルへ
-      const asr=await pipeline("automatic-speech-recognition","Xenova/whisper-tiny",{dtype:"q8"});
-      prog.style.display="none";setStatus("小さいモデルで文字化します（精度は下がります）");
-      return asr;
+    setStatus("文字化の準備中…（初回のみ少し時間がかかります）");
+    const {pipeline,env}=await import("./lib/transformers.min.js");
+    env.allowLocalModels=true;
+    env.allowRemoteModels=false; // 外部サイトに依存しない
+    env.localModelPath="./models/";
+    if(env.backends&&env.backends.onnx&&env.backends.onnx.wasm){
+      env.backends.onnx.wasm.wasmPaths="./lib/";
+      env.backends.onnx.wasm.numThreads=1;
     }
+    const prog=$("prog");prog.style.display="block";
+    let lastErr=null;
+    for(let attempt=1;attempt<=3;attempt++){
+      try{
+        const asr=await pipeline("automatic-speech-recognition","whisper-tiny",{dtype:"q8",
+          progress_callback:p=>{if(p.status==="progress"&&p.total){prog.value=Math.round(p.loaded/p.total*100)}}});
+        prog.style.display="none";setStatus("");
+        return asr;
+      }catch(e){
+        lastErr=e;
+        if(attempt<3){setStatus("文字化の準備をやり直しています…（"+attempt+"回目）");await new Promise(r=>setTimeout(r,1500*attempt))}
+      }
+    }
+    prog.style.display="none";
+    throw lastErr||new Error("load failed");
   })();
   asrPromise.catch(()=>{asrPromise=null});
   return asrPromise;
@@ -163,9 +179,25 @@ async function transcribeBlob(blob,offsetMs){
   let text=(out.text||"").trim();
   // Whisperの定型幻覚を除去
   text=text.replace(/ご視聴ありがとうございました。?/g,"").replace(/チャンネル登録をお願いします。?/g,"").trim();
-  if(text&&cur){cur.paras.push({t:fmt(offsetMs),text});save();render(interimText)}
+  if(text&&cur){cur.paras.push({t:fmt(offsetMs),text});cur.paras.sort((a,b)=>a.t<b.t?-1:1);save();render(interimText)}
   return text;
 }
+async function queueSegment(blob,off){
+  try{await transcribeBlob(blob,off)}
+  catch(e){
+    // 録音は止めない。音声を保持して、後で再試行できる形にする
+    pendingSegs.push({blob,off});
+    showRetry();
+    setStatus("文字化できませんでした。録音は続いています。音声は残してあるので、下のボタンでもう一度試せます。",1);
+  }
+}
+$("retry").onclick=async()=>{
+  const items=pendingSegs.splice(0,pendingSegs.length);
+  showRetry();
+  setStatus("文字化をやり直しています…");
+  for(const it of items)await queueSegment(it.blob,it.off);
+  if(!pendingSegs.length)setStatus("自動保存済み");
+};
 
 // ---------- 録音（MediaRecorder区切り＋波形） ----------
 let recording=false,stream=null,recorder=null,analyser=null,audioCtx=null;
@@ -188,7 +220,7 @@ async function startRec(){
   const src=audioCtx.createMediaStreamSource(stream);
   analyser=audioCtx.createAnalyser();analyser.fftSize=512;
   src.connect(analyser);drawWave();
-  loadASR().catch(e=>setStatus("文字化の準備に失敗: "+(e.message||e),1));
+  loadASR().catch(()=>setStatus("文字化の準備ができませんでした。録音は続けられます。通信を確認して、後でもう一度試してください。",1));
   startSegment();
   startSpeech();
 }
@@ -202,10 +234,7 @@ function startSegment(){
   recorder.onstop=()=>{
     const blob=new Blob(chunks,{type:recorder.mimeType||"audio/mp4"});
     const off=segStart;
-    queue=queue.then(async()=>{
-      try{await transcribeBlob(blob,off)}
-      catch(e){setStatus("文字化に失敗: "+(e.message||e),1)}
-    });
+    queue=queue.then(()=>queueSegment(blob,off));
   };
   recorder.start();
   segTimer=setTimeout(()=>{if(recording&&recorder.state==="recording"){recorder.stop();startSegment()}},SEG_MS);
@@ -272,7 +301,7 @@ function startSpeech(){
     recog.onerror=e=>{
       speechFails++;
       if(e.error==="not-allowed"||e.error==="service-not-allowed"){
-        setStatus("Apple音声認識は使えません（"+e.error+"）。録音→端末内文字化で続けます。Siriと音声入力をONにすると速報表示が使えます。");
+        setStatus("速報表示は使えません。録音して、少し遅れて文字を出します。");
         recog=null;
       }
       // no-speech等は無視。本線（Whisper）が文字を出す
@@ -332,7 +361,7 @@ $("file").addEventListener("change",async e=>{
   cur.title=f.name.replace(/\.[^.]+$/,"");$("title").value=cur.title;save();
   setStatus("文字化中…");
   try{await transcribeBlob(f,0);setStatus("自動保存済み")}
-  catch(err){setStatus("取込に失敗しました: "+(err.message||err),1)}
+  catch(err){pendingSegs.push({blob:f,off:0});showRetry();setStatus("文字化できませんでした。ファイルは残してあるので、下のボタンでもう一度試せます。",1)}
 });
 
 if(notes.length){cur=notes[0];$("title").value=cur.title;render()}else newNote();
