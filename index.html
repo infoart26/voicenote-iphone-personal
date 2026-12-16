@@ -9,83 +9,101 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{--bg:#f7f3ea;--card:#fff;--ink:#1c1a17;--sub:#7a7264;--red:#d63a2f;--green:#1b8a52;--line:#e5ddcb}
+:root{--bg:#fbfaf8;--ink:#161513;--sub:#8a857c;--line:#e8e4dc;--red:#e0342b;--sheet:#fff;--chip:#f0ede6}
+@media(prefers-color-scheme:dark){:root{--bg:#0c0c0e;--ink:#f4f2ee;--sub:#8e8a83;--line:#26262a;--sheet:#1a1a1e;--chip:#1f1f23}}
 html,body{margin:0;height:100%}
-body{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;height:100dvh}
-header{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 8px}
-header h1{font-size:22px;margin:0;flex:1;letter-spacing:.02em}
-header button,select{font-size:15px;border:1.5px solid var(--green);background:#fff;color:var(--ink);border-radius:999px;padding:8px 14px;min-height:44px}
-#title{margin:2px 16px 8px;font-size:18px;font-weight:700;border:none;background:transparent;color:var(--ink);padding:8px 4px;width:calc(100% - 32px)}
-#title::placeholder{color:var(--sub);font-weight:400}
-#saved{margin:0 20px 6px;font-size:12px;color:var(--sub)}
-#text{flex:1;margin:0 12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;font-size:19px;line-height:1.75;overflow-y:auto;-webkit-overflow-scrolling:touch}
-#text p{margin:0 0 14px}
-#text .t{color:var(--sub);font-size:13px;margin-right:8px;font-variant-numeric:tabular-nums}
-#interim{color:#9a917e}
-#empty{color:var(--sub);font-size:17px}
-#bar{display:flex;align-items:center;gap:12px;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
-#rec{flex:1;height:72px;border:none;border-radius:999px;background:var(--red);color:#fff;font-size:22px;font-weight:800;letter-spacing:.1em}
-#rec.on{background:#8f1d15}
-#timer{font-size:18px;font-variant-numeric:tabular-nums;min-width:64px;text-align:center}
-#actions{display:flex;gap:8px;padding:0 16px 4px;flex-wrap:wrap}
-#actions button{flex:1;font-size:15px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 6px;min-height:48px;color:var(--ink)}
-#actions button.danger{color:var(--red)}
-#list{position:fixed;inset:0;background:var(--bg);z-index:10;display:none;flex-direction:column;padding-top:env(safe-area-inset-top)}
-#list.open{display:flex}
-#list header button{border-color:var(--line)}
-#notes{flex:1;overflow-y:auto;padding:8px 16px}
-.note{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
-.note b{font-size:17px;display:block;margin-bottom:4px}
+body{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+header{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 18px 0}
+header h1{font-size:17px;font-weight:800;letter-spacing:.04em;margin:0;flex:1}
+header button,header select{font-size:14px;border:none;background:var(--chip);color:var(--ink);border-radius:999px;padding:9px 15px;min-height:40px;font-weight:600}
+#title{margin:10px 18px 0;font-size:24px;font-weight:800;border:none;background:transparent;color:var(--ink);padding:2px 0;width:calc(100% - 36px);outline:none}
+#title::placeholder{color:var(--sub);font-weight:600}
+#status{margin:4px 18px 0;font-size:13px;color:var(--sub);min-height:18px}
+#status.err{color:var(--red)}
+#text{flex:1;margin:8px 0 0;padding:6px 20px 20px;font-size:20px;line-height:1.8;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#text p{margin:0 0 16px}
+#text .t{color:var(--sub);font-size:12px;font-variant-numeric:tabular-nums;display:block;margin-bottom:2px;letter-spacing:.06em}
+#interim{color:var(--sub)}
+#empty{color:var(--sub);font-size:17px;line-height:1.7;padding-top:8px}
+#dock{border-top:1px solid var(--line);padding:10px 18px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px}
+#wave{width:100%;height:44px;display:block}
+#row{display:flex;align-items:center;justify-content:center;gap:26px;width:100%}
+#timer{font-size:17px;font-variant-numeric:tabular-nums;color:var(--sub);min-width:52px;text-align:right}
+#rec{width:76px;height:76px;border-radius:50%;border:4px solid var(--ink);background:transparent;display:flex;align-items:center;justify-content:center;padding:0}
+#rec i{display:block;width:56px;height:56px;border-radius:50%;background:var(--red);transition:all .18s}
+#rec.on i{width:30px;height:30px;border-radius:8px}
+#more{font-size:22px;border:none;background:var(--chip);color:var(--ink);border-radius:50%;width:48px;height:48px;font-weight:800}
+#hint{font-size:13px;color:var(--sub)}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:none;align-items:flex-end}
+.overlay.open{display:flex}
+.sheet{background:var(--sheet);width:100%;border-radius:22px 22px 0 0;padding:10px 18px calc(20px + env(safe-area-inset-bottom));max-height:82dvh;display:flex;flex-direction:column}
+.sheet h2{font-size:17px;margin:10px 0 12px}
+.sheet button.act{display:block;width:100%;text-align:left;font-size:17px;border:none;border-top:1px solid var(--line);background:transparent;color:var(--ink);padding:16px 2px;min-height:54px}
+.sheet button.act.danger{color:var(--red)}
+#notes{overflow-y:auto}
+.note{border-top:1px solid var(--line);padding:14px 2px}
+.note b{font-size:17px;display:block;margin-bottom:3px}
 .note span{color:var(--sub);font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#msg{margin:0 20px 6px;font-size:14px;color:var(--red);min-height:18px}
+progress{width:100%;height:6px;accent-color:var(--red);display:none}
 </style>
 </head>
 <body>
 <header>
-  <h1>Voice Note</h1>
+  <h1>VOICE NOTE</h1>
   <select id="lang" aria-label="言語">
-    <option value="ja-JP">日本語</option>
-    <option value="en-US">English</option>
+    <option value="ja">日本語</option>
+    <option value="en">English</option>
   </select>
   <button id="openList">一覧</button>
 </header>
-<input id="title" placeholder="題名（タップで入力）">
-<div id="saved"></div>
-<div id="msg"></div>
-<div id="text"><div id="empty">下の録音ボタンを押して話してください。<br>喋っている間、ここに文字が出ます。</div></div>
-<div id="actions">
-  <button id="share">共有</button>
-  <button id="copy">コピー</button>
-  <button id="importBtn">音声ファイル取込</button>
-  <button id="newNote">新規</button>
-  <button id="del" class="danger">消す</button>
-</div>
-<input type="file" id="file" accept="audio/*" hidden>
-<div id="bar">
-  <div id="timer">00:00</div>
-  <button id="rec">● 録音</button>
+<input id="title" placeholder="無題">
+<div id="status"></div>
+<div id="text"><div id="empty">下の赤いボタンを押して話してください。<br>声を拾うと波形が動き、少し遅れて文字が出ます。</div></div>
+<div id="dock">
+  <canvas id="wave"></canvas>
+  <progress id="prog" max="100" value="0"></progress>
+  <div id="row">
+    <div id="timer">00:00</div>
+    <button id="rec" aria-label="録音"><i></i></button>
+    <button id="more" aria-label="その他">···</button>
+  </div>
+  <div id="hint">タップで録音開始</div>
 </div>
 
-<div id="list">
-  <header><h1>保存したノート</h1><button id="closeList">閉じる</button></header>
+<div class="overlay" id="menuOv"><div class="sheet">
+  <h2>その他</h2>
+  <button class="act" id="share">共有</button>
+  <button class="act" id="copy">コピー</button>
+  <button class="act" id="importBtn">音声ファイルを取り込む</button>
+  <button class="act" id="newNote">新しいノート</button>
+  <button class="act danger" id="del">このノートを消す</button>
+  <button class="act" id="menuClose">閉じる</button>
+</div></div>
+
+<div class="overlay" id="listOv"><div class="sheet">
+  <h2>保存したノート</h2>
   <div id="notes"></div>
-</div>
+  <button class="act" id="listClose">閉じる</button>
+</div></div>
+
+<input type="file" id="file" accept="audio/*" hidden>
 
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
 const KEY="voicenote_iphone_v1";
-let notes=[],cur=null,recording=false,recog=null,startAt=0,timerId=null,restartTimer=null;
+let notes=[],cur=null;
 try{notes=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){notes=[]}
-function now(){return Date.now()}
-function fmt(ms){const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+const now=()=>Date.now();
+const fmt=ms=>{const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function setStatus(t,err){const el=$("status");el.textContent=t||"";el.className=err?"err":""}
 function save(){
   if(!cur)return;
   cur.updated=now();
   const i=notes.findIndex(n=>n.id===cur.id);
   if(i>=0)notes[i]=cur;else notes.unshift(cur);
-  try{localStorage.setItem(KEY,JSON.stringify(notes))}catch(e){$("msg").textContent="保存できませんでした（容量不足）"}
-  $("saved").textContent="自動保存済み "+new Date().toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  try{localStorage.setItem(KEY,JSON.stringify(notes))}catch(e){setStatus("保存できませんでした（容量不足）",1)}
 }
 function newNote(){
   cur={id:String(now()),title:"",paras:[],created:now(),updated:now()};
@@ -94,141 +112,230 @@ function newNote(){
 function render(interim){
   const el=$("text");
   if(!cur||(!cur.paras.length&&!interim)){
-    el.innerHTML='<div id="empty">下の録音ボタンを押して話してください。<br>喋っている間、ここに文字が出ます。</div>';
+    el.innerHTML='<div id="empty">下の赤いボタンを押して話してください。<br>声を拾うと波形が動き、少し遅れて文字が出ます。</div>';
     return;
   }
-  let h=cur.paras.map(p=>'<p><span class="t">'+p.t+'</span>'+escapeHtml(p.text)+'</p>').join("");
-  if(interim)h+='<p id="interim">'+escapeHtml(interim)+'</p>';
-  el.innerHTML=h;
-  el.scrollTop=el.scrollHeight;
+  let h=cur.paras.map(p=>'<p><span class="t">'+p.t+'</span>'+esc(p.text)+'</p>').join("");
+  if(interim)h+='<p id="interim">'+esc(interim)+'</p>';
+  el.innerHTML=h;el.scrollTop=el.scrollHeight;
 }
-function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function plainText(){
   if(!cur)return"";
-  const head=cur.title?cur.title+"\n\n":"";
-  return head+cur.paras.map(p=>"["+p.t+"] "+p.text).join("\n\n");
+  return (cur.title?cur.title+"\n\n":"")+cur.paras.map(p=>"["+p.t+"] "+p.text).join("\n\n");
 }
 $("title").addEventListener("input",e=>{if(cur){cur.title=e.target.value;save()}});
-$("newNote").onclick=()=>{stopRec();newNote()};
+
+// ---------- Whisper（端末内） ----------
+let asrPromise=null;
+function loadASR(){
+  if(asrPromise)return asrPromise;
+  asrPromise=(async()=>{
+    setStatus("文字化の準備中…（初回のみ約80MBダウンロード）");
+    const {pipeline,env}=await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1");
+    env.allowLocalModels=false;
+    const prog=$("prog");prog.style.display="block";
+    try{
+      const asr=await pipeline("automatic-speech-recognition","Xenova/whisper-base",{dtype:"q8",
+        progress_callback:p=>{if(p.status==="progress"&&p.total){prog.value=Math.round(p.loaded/p.total*100)}}});
+      prog.style.display="none";setStatus("");
+      return asr;
+    }catch(e){
+      // メモリ不足等では小さいモデルへ
+      const asr=await pipeline("automatic-speech-recognition","Xenova/whisper-tiny",{dtype:"q8"});
+      prog.style.display="none";setStatus("小さいモデルで文字化します（精度は下がります）");
+      return asr;
+    }
+  })();
+  asrPromise.catch(()=>{asrPromise=null});
+  return asrPromise;
+}
+async function transcribeBlob(blob,offsetMs){
+  const asr=await loadASR();
+  const buf=await blob.arrayBuffer();
+  const ctx=new (window.AudioContext||window.webkitAudioContext)({sampleRate:16000});
+  const audio=await ctx.decodeAudioData(buf);
+  ctx.close();
+  const pcm=audio.getChannelData(0);
+  // 無音なら文字化しない（幻覚防止）
+  let peak=0;for(let i=0;i<pcm.length;i+=16){const v=Math.abs(pcm[i]);if(v>peak)peak=v}
+  if(peak<0.004)return"";
+  const out=await asr(pcm,{language:$("lang").value==="ja"?"japanese":"english",task:"transcribe",chunk_length_s:30,stride_length_s:5});
+  let text=(out.text||"").trim();
+  // Whisperの定型幻覚を除去
+  text=text.replace(/ご視聴ありがとうございました。?/g,"").replace(/チャンネル登録をお願いします。?/g,"").trim();
+  if(text&&cur){cur.paras.push({t:fmt(offsetMs),text});save();render(interimText)}
+  return text;
+}
+
+// ---------- 録音（MediaRecorder区切り＋波形） ----------
+let recording=false,stream=null,recorder=null,analyser=null,audioCtx=null;
+let startAt=0,timerId=null,segTimer=null,segStart=0,queue=Promise.resolve(),interimText="";
+const SEG_MS=7000;
+async function startRec(){
+  if(!cur)newNote();
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+  }catch(e){
+    setStatus("マイクが使えません。Safariのアドレスバー左のアイコン→Webサイトの設定→マイクを「許可」にしてください。",1);
+    return;
+  }
+  recording=true;startAt=now();interimText="";
+  $("rec").classList.add("on");$("hint").textContent="録音中…タップで停止";
+  setStatus("声を拾っています。文字は少し遅れて出ます");
+  timerId=setInterval(()=>{$("timer").textContent=fmt(now()-startAt)},500);
+  // 波形
+  audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  const src=audioCtx.createMediaStreamSource(stream);
+  analyser=audioCtx.createAnalyser();analyser.fftSize=512;
+  src.connect(analyser);drawWave();
+  loadASR().catch(e=>setStatus("文字化の準備に失敗: "+(e.message||e),1));
+  startSegment();
+  startSpeech();
+}
+function startSegment(){
+  if(!recording||!stream)return;
+  segStart=now()-startAt;
+  const chunks=[];
+  const mime=["audio/mp4","audio/aac","audio/webm;codecs=opus","audio/webm"].find(m=>{try{return MediaRecorder.isTypeSupported(m)}catch(e){return false}})||"";
+  recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
+  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  recorder.onstop=()=>{
+    const blob=new Blob(chunks,{type:recorder.mimeType||"audio/mp4"});
+    const off=segStart;
+    queue=queue.then(async()=>{
+      try{await transcribeBlob(blob,off)}
+      catch(e){setStatus("文字化に失敗: "+(e.message||e),1)}
+    });
+  };
+  recorder.start();
+  segTimer=setTimeout(()=>{if(recording&&recorder.state==="recording"){recorder.stop();startSegment()}},SEG_MS);
+}
+function stopRec(){
+  if(!recording)return;
+  recording=false;
+  clearInterval(timerId);clearTimeout(segTimer);
+  $("rec").classList.remove("on");$("hint").textContent="タップで録音開始";
+  if(recorder&&recorder.state==="recording")recorder.stop();
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+  if(audioCtx){audioCtx.close();audioCtx=null}
+  stopSpeech();
+  setStatus("最後の部分を文字化中…");
+  queue.then(()=>{setStatus("自動保存済み");interimText="";render("")});
+  save();
+}
+$("rec").onclick=()=>recording?stopRec():startRec();
+
+// 波形描画
+const wave=$("wave"),wctx=wave.getContext("2d");
+function drawWave(){
+  const dpr=window.devicePixelRatio||1;
+  const w=wave.clientWidth,h=wave.clientHeight;
+  if(wave.width!==w*dpr){wave.width=w*dpr;wave.height=h*dpr}
+  wctx.setTransform(dpr,0,0,dpr,0,0);
+  wctx.clearRect(0,0,w,h);
+  const bars=56,bw=w/bars;
+  let levels=new Array(bars).fill(0.04);
+  if(analyser&&recording){
+    const data=new Uint8Array(analyser.frequencyBinCount);
+    analyser.getByteFrequencyData(data);
+    for(let i=0;i<bars;i++){
+      const v=data[Math.floor(i/bars*data.length*0.7)]/255;
+      levels[i]=Math.max(0.04,v);
+    }
+  }
+  const dark=matchMedia("(prefers-color-scheme: dark)").matches;
+  wctx.fillStyle=recording?"#e0342b":(dark?"#3a3a40":"#d8d2c6");
+  levels.forEach((v,i)=>{
+    const bh=Math.max(3,v*h);
+    const x=i*bw+bw*0.25,y=(h-bh)/2;
+    wctx.beginPath();wctx.roundRect(x,y,bw*0.5,bh,3);wctx.fill();
+  });
+  if(recording)requestAnimationFrame(drawWave);
+}
+drawWave();
+
+// ---------- Apple音声認識（速報用・失敗しても本線は止まらない） ----------
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let recog=null,speechFails=0;
+function startSpeech(){
+  if(!SR)return;
+  try{
+    recog=new SR();
+    recog.lang=$("lang").value==="ja"?"ja-JP":"en-US";
+    recog.interimResults=true;
+    recog.continuous=false; // iOSではcontinuous=trueが無言で死ぬ
+    recog.onresult=e=>{
+      let t="";
+      for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;
+      interimText=t;render(interimText);
+    };
+    recog.onerror=e=>{
+      speechFails++;
+      if(e.error==="not-allowed"||e.error==="service-not-allowed"){
+        setStatus("Apple音声認識は使えません（"+e.error+"）。録音→端末内文字化で続けます。Siriと音声入力をONにすると速報表示が使えます。");
+        recog=null;
+      }
+      // no-speech等は無視。本線（Whisper）が文字を出す
+    };
+    recog.onend=()=>{
+      interimText="";render("");
+      if(recording&&recog)setTimeout(()=>{if(recording&&recog)try{recog.start()}catch(e){}},300);
+    };
+    recog.start();
+  }catch(e){recog=null}
+}
+function stopSpeech(){if(recog){const r=recog;recog=null;try{r.stop()}catch(e){}}}
+
+// ---------- メニュー・一覧 ----------
+const ov=id=>$(id);
+$("more").onclick=()=>ov("menuOv").classList.add("open");
+$("menuClose").onclick=()=>ov("menuOv").classList.remove("open");
+$("menuOv").onclick=e=>{if(e.target.id==="menuOv")ov("menuOv").classList.remove("open")};
+$("listClose").onclick=()=>ov("listOv").classList.remove("open");
+$("listOv").onclick=e=>{if(e.target.id==="listOv")ov("listOv").classList.remove("open")};
+$("newNote").onclick=()=>{stopRec();newNote();ov("menuOv").classList.remove("open")};
 $("del").onclick=()=>{
-  if(!cur)return;
-  if(!confirm("このノートを消しますか？"))return;
+  if(!cur||!confirm("このノートを消しますか？"))return;
   notes=notes.filter(n=>n.id!==cur.id);
   try{localStorage.setItem(KEY,JSON.stringify(notes))}catch(e){}
   if(notes.length){cur=notes[0];$("title").value=cur.title;render()}else newNote();
+  ov("menuOv").classList.remove("open");
 };
 $("copy").onclick=async()=>{
-  try{await navigator.clipboard.writeText(plainText());$("msg").textContent="";$("saved").textContent="コピーしました"}
-  catch(e){$("msg").textContent="コピーできませんでした"}
+  try{await navigator.clipboard.writeText(plainText());setStatus("コピーしました")}
+  catch(e){setStatus("コピーできませんでした",1)}
+  ov("menuOv").classList.remove("open");
 };
 $("share").onclick=async()=>{
-  const text=plainText();
-  if(navigator.share){try{await navigator.share({title:cur.title||"Voice Note",text})}catch(e){}}
+  ov("menuOv").classList.remove("open");
+  if(navigator.share){try{await navigator.share({title:cur.title||"Voice Note",text:plainText()})}catch(e){}}
   else $("copy").click();
 };
 $("openList").onclick=()=>{
   const box=$("notes");
   box.innerHTML=notes.length?notes.map(n=>{
     const first=n.paras.length?n.paras[0].text:"（文字なし）";
-    return '<div class="note" data-id="'+n.id+'"><b>'+escapeHtml(n.title||"無題")+'</b><span>'+new Date(n.updated).toLocaleString("ja-JP")+"　"+escapeHtml(first)+'</span></div>';
+    return '<div class="note" data-id="'+n.id+'"><b>'+esc(n.title||"無題")+'</b><span>'+new Date(n.updated).toLocaleString("ja-JP")+"　"+esc(first)+'</span></div>';
   }).join(""):'<p style="color:var(--sub)">まだノートがありません</p>';
   box.querySelectorAll(".note").forEach(d=>d.onclick=()=>{
     const n=notes.find(x=>x.id===d.dataset.id);
-    if(n){cur=n;$("title").value=n.title;render()}
-    $("list").classList.remove("open");
+    if(n){stopRec();cur=n;$("title").value=n.title;render()}
+    ov("listOv").classList.remove("open");
   });
-  $("list").classList.add("open");
+  ov("listOv").classList.add("open");
 };
-$("closeList").onclick=()=>$("list").classList.remove("open");
-
-// --- 録音（Apple音声認識） ---
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-function startRec(){
-  if(!SR){
-    $("msg").textContent="このブラウザでは音声認識が使えません。Safariで開いてください（ホーム画面のアイコンからは使えません）。";
-    return;
-  }
-  if(!cur)newNote();
-  recording=true;startAt=now();
-  $("rec").textContent="■ 停止";$("rec").classList.add("on");$("msg").textContent="";
-  timerId=setInterval(()=>{$("timer").textContent=fmt(now()-startAt)},500);
-  launch();
-}
-function launch(){
-  if(!recording)return;
-  recog=new SR();
-  recog.lang=$("lang").value;
-  recog.interimResults=true;
-  recog.continuous=true;
-  recog.maxAlternatives=1;
-  recog.onresult=e=>{
-    let interim="";
-    for(let i=e.resultIndex;i<e.results.length;i++){
-      const r=e.results[i];
-      if(r.isFinal){
-        const text=r[0].transcript.trim();
-        if(text){cur.paras.push({t:fmt(now()-startAt),text});save()}
-      }else interim+=r[0].transcript;
-    }
-    render(interim);
-  };
-  recog.onerror=e=>{
-    if(e.error==="not-allowed"||e.error==="service-not-allowed"){
-      $("msg").textContent="マイクが許可されていません。設定でSafariのマイクとSiriをONにしてください。ホーム画面のアイコンからは使えません。Safariで開いてください。";
-      stopRec();
-    }
-    // no-speech / aborted は再起動で継続
-  };
-  recog.onend=()=>{
-    render("");
-    if(recording){clearTimeout(restartTimer);restartTimer=setTimeout(launch,250)}
-  };
-  try{recog.start()}catch(e){if(recording)restartTimer=setTimeout(launch,500)}
-}
-function stopRec(){
-  recording=false;
-  clearInterval(timerId);clearTimeout(restartTimer);
-  $("timer").textContent="00:00";
-  $("rec").textContent="● 録音";$("rec").classList.remove("on");
-  if(recog){try{recog.stop()}catch(e){}recog=null}
-  render("");save();
-}
-$("rec").onclick=()=>recording?stopRec():startRec();
-
-// --- 音声ファイル取込（端末内Whisper、初回のみ約80MBダウンロード） ---
-$("importBtn").onclick=()=>$("file").click();
+$("importBtn").onclick=()=>{ov("menuOv").classList.remove("open");$("file").click()};
 $("file").addEventListener("change",async e=>{
   const f=e.target.files[0];e.target.value="";
   if(!f)return;
-  stopRec();
-  $("msg").textContent="文字化の準備中…（初回のみモデル約80MBをダウンロード）";
-  try{
-    const buf=await f.arrayBuffer();
-    const ctx=new (window.AudioContext||window.webkitAudioContext)({sampleRate:16000});
-    const audio=await ctx.decodeAudioData(buf);
-    const pcm=audio.getChannelData(0);
-    const {pipeline,env}=await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1");
-    env.allowLocalModels=false;
-    const asr=await pipeline("automatic-speech-recognition","Xenova/whisper-base",{dtype:"q8"});
-    $("msg").textContent="文字化中…";
-    const out=await asr(pcm,{language:$("lang").value.startsWith("ja")?"japanese":"english",task:"transcribe",chunk_length_s:30,stride_length_s:5,return_timestamps:true});
-    newNote();
-    cur.title=f.name.replace(/\.[^.]+$/,"");
-    $("title").value=cur.title;
-    const chunks=out.chunks&&out.chunks.length?out.chunks:[{timestamp:[0,0],text:out.text}];
-    chunks.forEach(c=>{
-      const text=(c.text||"").trim();
-      if(text)cur.paras.push({t:fmt((c.timestamp[0]||0)*1000),text});
-    });
-    save();render("");
-    $("msg").textContent="";
-  }catch(err){
-    $("msg").textContent="取込に失敗しました: "+(err&&err.message?err.message:err);
-  }
+  stopRec();newNote();
+  cur.title=f.name.replace(/\.[^.]+$/,"");$("title").value=cur.title;save();
+  setStatus("文字化中…");
+  try{await transcribeBlob(f,0);setStatus("自動保存済み")}
+  catch(err){setStatus("取込に失敗しました: "+(err.message||err),1)}
 });
 
 if(notes.length){cur=notes[0];$("title").value=cur.title;render()}else newNote();
-if(!SR)$("msg").textContent="音声認識が使えないブラウザです。Safariで開いてください（ホーム画面のアイコンからは使えません）。";
 </script>
 </body>
 </html>
