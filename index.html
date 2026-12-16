@@ -91,6 +91,31 @@ progress{width:100%;height:6px;accent-color:var(--red);display:none}
 
 <script>
 "use strict";
+// decoder（30.7MB）はGitHub Webアップロード上限25MBのため2分割で同梱。
+// transformers.jsが元のファイル名で取得しに来たら、.part1/.part2を結合して返す。
+(function(){
+  const origFetch=window.fetch.bind(window);
+  const TARGET="/decoder_model_merged_quantized.onnx";
+  window.fetch=async function(input,init){
+    const raw=(typeof input==="string")?input:(input&&input.url)||"";
+    let url;
+    try{url=new URL(raw,location.href)}catch(e){return origFetch(input,init)}
+    if(!url.pathname.endsWith(TARGET))return origFetch(input,init);
+    const method=((init&&init.method)||(input&&input.method)||"GET").toUpperCase();
+    const parts=await Promise.all([1,2].map(async n=>{
+      const r=await origFetch(url.href+".part"+n,{credentials:"same-origin"});
+      if(!r.ok)throw new Error("decoder part"+n+" load failed: "+r.status);
+      return r.arrayBuffer();
+    }));
+    const total=parts[0].byteLength+parts[1].byteLength;
+    const headers={"Content-Type":"application/octet-stream","Content-Length":String(total)};
+    if(method==="HEAD")return new Response(null,{status:200,headers});
+    const merged=new Uint8Array(total);
+    merged.set(new Uint8Array(parts[0]),0);
+    merged.set(new Uint8Array(parts[1]),parts[0].byteLength);
+    return new Response(merged,{status:200,headers});
+  };
+})();
 const $=id=>document.getElementById(id);
 const KEY="voicenote_iphone_v1";
 let notes=[],cur=null;
@@ -143,7 +168,7 @@ async function loadASR(){
     env.allowRemoteModels=false; // 外部サイトに依存しない
     env.localModelPath="./models/";
     if(env.backends&&env.backends.onnx&&env.backends.onnx.wasm){
-      env.backends.onnx.wasm.wasmPaths="./lib/";
+      env.backends.onnx.wasm.wasmPaths=new URL("./lib/",location.href).href;
       env.backends.onnx.wasm.numThreads=1;
     }
     const prog=$("prog");prog.style.display="block";
